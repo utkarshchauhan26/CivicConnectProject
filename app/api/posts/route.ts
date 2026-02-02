@@ -34,11 +34,11 @@ export async function GET(request: NextRequest) {
 
     // Build query
     const query: any = {}
-    
+
     if (category && category !== 'all') {
       query.category = category
     }
-    
+
     if (status && status !== 'all') {
       query.status = status
     }
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
     const posts = await Post.find(query)
       .populate({
         path: 'author',
-        select: 'name email avatar location',
+        select: 'name email avatar location rank badges',
       })
       .select('title description category image location status createdAt upvotes reposts views author')
       .sort({ createdAt: -1 })
@@ -70,12 +70,12 @@ export async function GET(request: NextRequest) {
     const postsWithComments = await Promise.all(
       posts.map(async (post) => {
         const commentCount = await Comment.countDocuments({ post: post._id })
-        
+
         // Check if current user is following post author
         const isFollowing = currentUser && (currentUser as any).following
           ? (currentUser as any).following.some((id: any) => id.toString() === post.author._id.toString())
           : false
-        
+
         return {
           ...post,
           authorId: post.author._id.toString(),

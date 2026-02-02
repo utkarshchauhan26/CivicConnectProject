@@ -35,7 +35,7 @@ export default function Navbar() {
     <nav className="sticky top-0 z-40 bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between h-16">
       {/* Left side - Logo and CivicConnect title (desktop only) */}
       <div className="hidden md:flex items-center gap-2">
-        
+
       </div>
 
       <div className="flex-1 max-w-md mx-2 md:mx-4">
@@ -54,16 +54,33 @@ export default function Navbar() {
         <button className="text-gray-600 hover:text-blue-500 transition p-2 hover:bg-gray-100 rounded-full">
           <Bell size={20} />
         </button>
-        
+
         {/* Saved/Bookmarks heart icon */}
         <button className="text-gray-600 hover:text-blue-500 transition p-2 hover:bg-gray-100 rounded-full">
           <Heart size={20} />
         </button>
-        
+
         {/* Messages icon */}
         <button className="text-gray-600 hover:text-blue-500 transition p-2 hover:bg-gray-100 rounded-full">
           <Mail size={20} />
         </button>
+
+        {/* User Stats (Points & Rank) */}
+        {currentUser && (
+          <div className="hidden lg:flex items-center gap-2 mr-2 bg-blue-50 px-3 py-1.5 rounded-full border border-blue-100">
+            <span className="font-bold text-blue-600 text-sm">
+              {currentUser.points || 0} pts
+            </span>
+            <div className="h-4 w-[1px] bg-blue-200"></div>
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${currentUser.rank === 'Civic Champion' ? 'bg-purple-100 text-purple-700' :
+                currentUser.rank === 'Community Leader' ? 'bg-blue-100 text-blue-700' :
+                  currentUser.rank === 'Activist' ? 'bg-green-100 text-green-700' :
+                    'bg-gray-100 text-gray-700'
+              }`}>
+              {currentUser.rank || 'Citizen'}
+            </span>
+          </div>
+        )}
 
         {/* User avatar - clickable to view profile */}
         <button

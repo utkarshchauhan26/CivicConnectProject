@@ -25,7 +25,7 @@ export default function ProfilePage() {
   const fetchProfile = async () => {
     try {
       setLoading(true)
-      
+
       // Fetch user profile
       const userRes = await fetch(`/api/users/${userId}`)
       if (userRes.ok) {
@@ -95,7 +95,7 @@ export default function ProfilePage() {
     <div className="max-w-4xl mx-auto">
       {/* Profile Header */}
       <div className="bg-gradient-to-br from-blue-500 to-purple-600 h-48" />
-      
+
       <div className="bg-white border-b">
         <div className="px-6 pb-4">
           {/* Avatar */}
@@ -103,16 +103,15 @@ export default function ProfilePage() {
             <div className="w-32 h-32 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full border-4 border-white flex items-center justify-center text-white font-bold text-4xl">
               {user.avatar || user.name?.charAt(0).toUpperCase()}
             </div>
-            
+
             {/* Follow button */}
             <button
               onClick={handleFollow}
               disabled={followLoading}
-              className={`px-6 py-2 font-semibold rounded-full transition flex items-center gap-2 ${
-                isFollowing
-                  ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                  : 'bg-blue-500 text-white hover:bg-blue-600'
-              }`}
+              className={`px-6 py-2 font-semibold rounded-full transition flex items-center gap-2 ${isFollowing
+                ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                : 'bg-blue-500 text-white hover:bg-blue-600'
+                }`}
             >
               {followLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -129,14 +128,14 @@ export default function ProfilePage() {
           <div className="mb-4">
             <h1 className="text-2xl font-bold text-gray-900">{user.name}</h1>
             <p className="text-gray-600">@{user.name?.replace(/\s/g, '').toLowerCase()}</p>
-            
+
             {user.email && (
               <p className="text-gray-600 mt-2">{user.email}</p>
             )}
           </div>
 
           {/* Stats */}
-          <div className="flex gap-6 text-sm">
+          <div className="flex gap-6 text-sm mb-4">
             {user.location && (
               <div className="flex items-center gap-1 text-gray-600">
                 <MapPin size={16} />
@@ -146,6 +145,22 @@ export default function ProfilePage() {
             <div className="flex items-center gap-1 text-gray-600">
               <Calendar size={16} />
               Joined {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
+            </div>
+          </div>
+
+          {/* Gamification Stats */}
+          <div className="flex gap-4 mb-2 bg-gray-50 p-3 rounded-xl border border-gray-100">
+            <div className="text-center px-4 border-r border-gray-200">
+              <div className="text-xl font-bold text-blue-600">{user.points || 0}</div>
+              <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Points</div>
+            </div>
+            <div className="text-center px-4 border-r border-gray-200">
+              <div className="text-xl font-bold text-purple-600">{user.rank || 'Citizen'}</div>
+              <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Rank</div>
+            </div>
+            <div className="text-center px-4">
+              <div className="text-xl font-bold text-green-600">{user.badges?.length || 0}</div>
+              <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Badges</div>
             </div>
           </div>
 
@@ -172,31 +187,28 @@ export default function ProfilePage() {
         <div className="flex border-t">
           <button
             onClick={() => setActiveTab('posts')}
-            className={`flex-1 py-4 font-semibold transition ${
-              activeTab === 'posts'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-gray-600 hover:bg-gray-50'
-            }`}
+            className={`flex-1 py-4 font-semibold transition ${activeTab === 'posts'
+              ? 'text-blue-600 border-b-2 border-blue-600'
+              : 'text-gray-600 hover:bg-gray-50'
+              }`}
           >
-            Posts
+            Reported Issues
           </button>
           <button
             onClick={() => setActiveTab('followers')}
-            className={`flex-1 py-4 font-semibold transition ${
-              activeTab === 'followers'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-gray-600 hover:bg-gray-50'
-            }`}
+            className={`flex-1 py-4 font-semibold transition ${activeTab === 'followers'
+              ? 'text-blue-600 border-b-2 border-blue-600'
+              : 'text-gray-600 hover:bg-gray-50'
+              }`}
           >
             Followers
           </button>
           <button
             onClick={() => setActiveTab('following')}
-            className={`flex-1 py-4 font-semibold transition ${
-              activeTab === 'following'
-                ? 'text-blue-600 border-b-2 border-blue-600'
-                : 'text-gray-600 hover:bg-gray-50'
-            }`}
+            className={`flex-1 py-4 font-semibold transition ${activeTab === 'following'
+              ? 'text-blue-600 border-b-2 border-blue-600'
+              : 'text-gray-600 hover:bg-gray-50'
+              }`}
           >
             Following
           </button>
@@ -227,11 +239,14 @@ export default function ProfilePage() {
                     title: post.title,
                     description: post.description,
                     upvotes: post.upvoteCount || 0,
+                    downvotes: post.downvoteCount || 0,
                     comments: post.commentCount || 0,
                     views: post.views || 0,
                     reposts: post.repostCount || 0,
                     image: post.image,
+                    location: post.location,
                     userUpvoted: false,
+                    userDownvoted: false,
                     isFollowing: post.isFollowing,
                     status: post.status,
                   }}

@@ -13,6 +13,10 @@ export interface IUser extends Document {
   bio?: string
   role: 'citizen' | 'official' | 'admin'
   verified: boolean
+  // Gamification
+  points: number
+  rank: string
+  badges: string[]
   // Social features
   followers: mongoose.Types.ObjectId[]
   following: mongoose.Types.ObjectId[]
@@ -77,6 +81,16 @@ const UserSchema = new Schema<IUser>(
       type: Boolean,
       default: false,
     },
+    // Gamification
+    points: {
+      type: Number,
+      default: 0,
+    },
+    rank: {
+      type: String,
+      default: 'Citizen',
+    },
+    badges: [String],
     // Social features
     followers: [
       {
@@ -124,6 +138,8 @@ const UserSchema = new Schema<IUser>(
     timestamps: true,
   }
 )
+
+UserSchema.index({ points: -1 })
 
 // Hash password before saving
 UserSchema.pre('save', async function (next) {

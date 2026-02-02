@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/mongodb'
 import Post from '@/models/Post'
+import User from '@/models/User'
 import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 
@@ -59,6 +60,27 @@ export async function POST(
     }
 
     await post.save()
+
+    // Gamification: Points for repost (Viral bonus)
+    // Only if adding repost and not self-repost
+    if (!hasReposted && post.author.toString() !== decoded.userId) {
+      await User.findByIdAndUpdate(post.author, {
+        $inc: { points: 5 } // +5 for being reposted
+      })
+
+      // Rank check
+      const authorUser = await User.findById(post.author)
+      if (authorUser) {
+        let newRank = authorUser.rank
+        if (authorUser.points >= 1000) newRank = 'Civic Champion'
+        else if (authorUser.points >= 500) newRank = 'Community Leader'
+        else if (authorUser.points >= 100) newRank = 'Activist'
+
+        if (newRank !== authorUser.rank) {
+          await User.findByIdAndUpdate(post.author, { rank: newRank })
+        }
+      }
+    }
 
     return NextResponse.json(
       {

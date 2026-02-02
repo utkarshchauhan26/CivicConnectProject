@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/mongodb'
 import Comment from '@/models/Comment'
 import Post from '@/models/Post'
+import User from '@/models/User'
 import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 
@@ -69,6 +70,26 @@ export async function POST(
       path: 'author',
       select: 'name avatar',
     })
+
+    // Gamification: Award points to post author for engagement (if not self-comment)
+    if (post.author.toString() !== decoded.userId) {
+      await User.findByIdAndUpdate(post.author, {
+        $inc: { points: 2 } // +2 for receiving a comment
+      })
+      // Could also check for rank upgrade here, but for simplicity we'll do it on login or periodically/next major action
+      // Or do a quick check:
+      const authorUser = await User.findById(post.author)
+      if (authorUser) {
+        let newRank = authorUser.rank
+        if (authorUser.points >= 1000) newRank = 'Civic Champion'
+        else if (authorUser.points >= 500) newRank = 'Community Leader'
+        else if (authorUser.points >= 100) newRank = 'Activist'
+
+        if (newRank !== authorUser.rank) {
+          await User.findByIdAndUpdate(post.author, { rank: newRank })
+        }
+      }
+    }
 
     return NextResponse.json(
       {

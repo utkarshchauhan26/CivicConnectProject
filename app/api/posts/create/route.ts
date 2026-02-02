@@ -5,6 +5,7 @@ import dbConnect from '@/lib/mongodb'
 import Post from '@/models/Post'
 import User from '@/models/User'
 import jwt from 'jsonwebtoken'
+import { sendEmail } from '@/lib/email'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production'
 
@@ -36,9 +37,9 @@ function mapCategory(mlCategory: string): { display: string; icon: string } {
 async function classifyComplaint(text: string): Promise<string> {
   // For now, use simple keyword matching
   // In production, this would call your Python ML model via API
-  
+
   const lowerText = text.toLowerCase()
-  
+
   if (lowerText.includes('road') || lowerText.includes('pothole') || lowerText.includes('transport') || lowerText.includes('bus')) {
     return 'Roads & Transport'
   } else if (lowerText.includes('water') || lowerText.includes('drainage') || lowerText.includes('waterlog')) {
@@ -60,7 +61,7 @@ async function classifyComplaint(text: string): Promise<string> {
   } else if (lowerText.includes('cattle') || lowerText.includes('dog') || lowerText.includes('animal') || lowerText.includes('stray')) {
     return 'Animal-related'
   }
-  
+
   return 'Other'
 }
 
@@ -119,10 +120,49 @@ export async function POST(request: NextRequest) {
       priority: 'medium',
     })
 
-    // Populate author data
+    // Gamification: Add points to user
+    const POINTS_PER_POST = 10
+    const newPoints = (user.points || 0) + POINTS_PER_POST
+
+    // Update rank based on points
+    let newRank = user.rank || 'Citizen'
+    if (newPoints >= 100) newRank = 'Activist'
+    if (newPoints >= 500) newRank = 'Community Leader'
+    if (newPoints >= 1000) newRank = 'Civic Champion'
+
+    await User.findByIdAndUpdate(user._id, {
+      points: newPoints,
+      rank: newRank,
+      $addToSet: { badges: newPoints >= 100 ? 'Active Poster' : undefined } // Simple badge examle
+    })
+
+    // Populated post for response
     const populatedPost = await Post.findById(post._id).populate({
       path: 'author',
-      select: 'name email avatar location',
+      select: 'name email avatar location points rank badges',
+    })
+
+    // Email Notification
+    const emailHtml = `
+      <h2>New Civic Issue Reported</h2>
+      <p><strong>Title:</strong> ${title}</p>
+      <p><strong>Category:</strong> ${categoryInfo.display}</p>
+      <p><strong>Description:</strong></p>
+      <p>${description}</p>
+      <p><strong>Location:</strong> ${location || user.location || 'Not provided'}</p>
+      <p><strong>Reported By:</strong> ${user.name} (${user.email})</p>
+      <p><strong>Post ID:</strong> ${post._id}</p>
+      <br />
+      <p>View in Admin Dashboard to take action.</p>
+    `
+
+    // Fire and forget email (don't await to keep response fast, or await if critical)
+    // We await here to catch errors for now
+    await sendEmail({
+      to: 'u8657406gmail.com', // Recipient specified by user
+      subject: `[CivicConnect] New Issue: ${title}`,
+      text: `New Civic Issue Reported\n\nTitle: ${title}\nCategory: ${categoryInfo.display}\nDescription:\n${description}\nLocation: ${location || user.location || 'Not provided'}\nReported By: ${user.name} (${user.email})\nPost ID: ${post._id}\n\nView in Admin Dashboard to take action.`,
+      html: emailHtml,
     })
 
     return NextResponse.json(

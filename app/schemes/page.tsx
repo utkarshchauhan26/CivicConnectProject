@@ -28,13 +28,13 @@ export default function SchemesPage() {
     try {
       setLoading(true)
       const response = await fetch('/api/schemes')
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch schemes')
       }
 
       const data = await response.json()
-      
+
       if (data.profileIncomplete) {
         setProfileIncomplete(true)
       } else {
@@ -50,9 +50,8 @@ export default function SchemesPage() {
   }
 
   const SchemeCard = ({ scheme, isEligible }: { scheme: Scheme; isEligible: boolean }) => (
-    <div className={`bg-white rounded-lg border-2 p-6 hover:shadow-lg transition ${
-      isEligible ? 'border-green-200' : 'border-gray-200'
-    }`}>
+    <div className={`bg-white rounded-lg border-2 p-6 hover:shadow-lg transition ${isEligible ? 'border-green-200' : 'border-gray-200'
+      }`}>
       <div className="flex items-start gap-4">
         <div className="text-4xl">{scheme.icon}</div>
         <div className="flex-1">
@@ -129,8 +128,18 @@ export default function SchemesPage() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="h-12 w-12 animate-spin text-blue-500" />
+          <div className="space-y-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-white rounded-lg border p-6 flex items-start gap-4 animate-pulse">
+                <div className="w-12 h-12 bg-gray-200 rounded-full flex-shrink-0" />
+                <div className="flex-1 space-y-3">
+                  <div className="h-6 bg-gray-200 rounded w-1/3" />
+                  <div className="h-4 bg-gray-200 rounded w-1/4" />
+                  <div className="h-4 bg-gray-200 rounded w-full" />
+                  <div className="h-16 bg-gray-100 rounded w-full border-l-4 border-gray-200" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : profileIncomplete ? (
           <div className="bg-yellow-50 border-2 border-yellow-200 rounded-lg p-8 text-center">
@@ -151,23 +160,21 @@ export default function SchemesPage() {
             <div className="flex gap-4 mb-6 border-b">
               <button
                 onClick={() => setActiveTab('eligible')}
-                className={`pb-3 px-4 font-semibold transition border-b-2 ${
-                  activeTab === 'eligible'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-600 hover:text-blue-500'
-                }`}
+                className={`pb-3 px-4 font-semibold transition border-b-2 ${activeTab === 'eligible'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-600 hover:text-blue-500'
+                  }`}
               >
                 Eligible for You ({eligibleSchemes.length})
               </button>
               <button
                 onClick={() => setActiveTab('all')}
-                className={`pb-3 px-4 font-semibold transition border-b-2 ${
-                  activeTab === 'all'
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-600 hover:text-blue-500'
-                }`}
+                className={`pb-3 px-4 font-semibold transition border-b-2 ${activeTab === 'all'
+                  ? 'border-blue-500 text-blue-600'
+                  : 'border-transparent text-gray-600 hover:text-blue-500'
+                  }`}
               >
-                
+                All Schemes ({otherSchemes.length + eligibleSchemes.length})
               </button>
             </div>
 

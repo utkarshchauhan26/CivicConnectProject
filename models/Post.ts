@@ -12,6 +12,7 @@ export interface IPost extends Document {
   image?: string
   location?: string
   upvotes: mongoose.Types.ObjectId[]
+  downvotes: mongoose.Types.ObjectId[]
   reposts: mongoose.Types.ObjectId[]
   status: 'pending' | 'under-review' | 'in-progress' | 'resolved' | 'closed'
   priority: 'low' | 'medium' | 'high' | 'urgent'
@@ -69,6 +70,12 @@ const PostSchema = new Schema<IPost>(
       default: '',
     },
     upvotes: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+      },
+    ],
+    downvotes: [
       {
         type: Schema.Types.ObjectId,
         ref: 'User',

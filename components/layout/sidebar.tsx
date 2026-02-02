@@ -3,7 +3,7 @@
 
 'use client'
 
-import { Home, Users, AlertCircle, Briefcase, User, LogOut, Newspaper } from 'lucide-react'
+import { Home, MessageSquare, FileText, Settings, User, LogOut, Trophy, Users, AlertCircle, Briefcase } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -43,12 +43,12 @@ export default function Sidebar() {
 
   // Define all the navigation items and their icons
   const navItems = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'community', label: 'Community', icon: Users },
-    { id: 'report', label: 'Report Issue', icon: AlertCircle },
-    { id: 'schemes', label: 'Schemes', icon: Briefcase },
-    { id: 'news', label: 'News', icon: Newspaper },
-    { id: 'profile', label: 'Profile', icon: User },
+    { id: 'home', label: 'Home', icon: Home, href: '/' },
+    { id: 'dashboard', label: 'Feed', icon: MessageSquare, href: '/dashboard' },
+    { id: 'report', label: 'Report Issue', icon: AlertCircle, href: '/report' },
+    { id: 'schemes', label: 'Govt. Schemes', icon: FileText, href: '/schemes' },
+    { id: 'news', label: 'News', icon: Briefcase, href: '/news' },
+    { id: 'profile', label: 'Profile', icon: User, href: `/profile/${currentUserId}` },
   ]
 
   return (
@@ -72,21 +72,14 @@ export default function Sidebar() {
               key={item.id}
               onClick={() => {
                 setActiveNav(item.id)
-                if (item.id === 'schemes') {
-                  router.push('/schemes')
-                } else if (item.id === 'home') {
-                  router.push('/')
-                } else if (item.id === 'news') {
-                  router.push('/news')
-                } else if (item.id === 'profile' && currentUserId) {
-                  router.push(`/profile/${currentUserId}`)
+                if (item.href) {
+                  router.push(item.href)
                 }
               }}
-              className={`w-full flex items-center gap-4 px-4 py-3 rounded-full transition ${
-                isActive
-                  ? 'bg-blue-100 text-blue-600'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
+              className={`w-full flex items-center gap-4 px-4 py-3 rounded-full transition ${isActive
+                ? 'bg-blue-100 text-blue-600'
+                : 'text-gray-700 hover:bg-gray-100'
+                }`}
             >
               <IconComponent size={20} />
               <span className="font-semibold text-lg">{item.label}</span>
@@ -103,7 +96,7 @@ export default function Sidebar() {
         </button>
 
         {/* Logout button */}
-        <button 
+        <button
           onClick={handleLogout}
           className="flex items-center gap-3 w-full px-4 py-3 text-gray-700 hover:bg-gray-100 rounded-full transition"
         >

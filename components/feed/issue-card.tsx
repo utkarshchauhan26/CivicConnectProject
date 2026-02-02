@@ -4,12 +4,13 @@
 'use client'
 
 import { useState, useEffect, memo, useCallback } from 'react'
-import { MessageCircle, Share2, MoreHorizontal, ArrowUp, Eye, Repeat2, X, Send } from 'lucide-react'
+import { MessageCircle, Share2, MoreHorizontal, ArrowUp, ArrowDown, Eye, Repeat2, X, Send, MapPin } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
 interface Issue {
   id: number | string
   author: string
+  authorRank?: string
   authorId?: string
   avatar: string
   timestamp: string
@@ -23,7 +24,10 @@ interface Issue {
   views?: number
   reposts?: number
   image?: string | null
+  location?: string
   userUpvoted: boolean
+  userDownvoted?: boolean
+  downvotes?: number
   isFollowing?: boolean
   status?: 'pending' | 'under-review' | 'in-progress' | 'resolved' | 'closed'
 }
@@ -34,10 +38,13 @@ interface IssueCardProps {
 
 function IssueCard({ issue }: IssueCardProps) {
   const router = useRouter()
-  
-  // Track if the user has upvoted this issue
+
+  // Track vote status
   const [isUpvoted, setIsUpvoted] = useState(issue.userUpvoted)
+  const [isDownvoted, setIsDownvoted] = useState(issue.userDownvoted || false)
   const [upvoteCount, setUpvoteCount] = useState(issue.upvotes)
+  const [downvoteCount, setDownvoteCount] = useState(issue.downvotes || 0)
+
   const [loading, setLoading] = useState(false)
   const [showComments, setShowComments] = useState(false)
   const [commentText, setCommentText] = useState('')
@@ -80,39 +87,68 @@ function IssueCard({ issue }: IssueCardProps) {
     }
   }, [issue.authorId])
 
-  // Handle upvote button click
-  const handleUpvote = useCallback(async () => {
+  // Handle vote (upvote/downvote)
+  const handleVote = useCallback(async (type: 'upvote' | 'downvote') => {
     try {
       setLoading(true)
-      
-      // Optimistic UI update
-      const newUpvoted = !isUpvoted
-      setIsUpvoted(newUpvoted)
-      setUpvoteCount(newUpvoted ? upvoteCount + 1 : upvoteCount - 1)
 
-      const response = await fetch(`/api/posts/${issue.id}/upvote`, {
+      // Optimistic UI updates
+      if (type === 'upvote') {
+        if (isUpvoted) {
+          // Remove upvote
+          setIsUpvoted(false);
+          setUpvoteCount(prev => prev - 1);
+        } else {
+          // Add upvote
+          setIsUpvoted(true);
+          setUpvoteCount(prev => prev + 1);
+          if (isDownvoted) {
+            setIsDownvoted(false);
+            setDownvoteCount(prev => prev - 1);
+          }
+        }
+      } else {
+        if (isDownvoted) {
+          // Remove downvote
+          setIsDownvoted(false);
+          setDownvoteCount(prev => prev - 1);
+        } else {
+          // Add downvote
+          setIsDownvoted(true);
+          setDownvoteCount(prev => prev + 1);
+          if (isUpvoted) {
+            setIsUpvoted(false);
+            setUpvoteCount(prev => prev - 1);
+          }
+        }
+      }
+
+      const response = await fetch(`/api/posts/${issue.id}/vote`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
+        body: JSON.stringify({ type })
       })
 
       if (!response.ok) {
-        // Revert on error
-        setIsUpvoted(!newUpvoted)
-        setUpvoteCount(newUpvoted ? upvoteCount : upvoteCount + 1)
-        throw new Error('Failed to upvote')
+        throw new Error('Failed to vote')
       }
 
       const data = await response.json()
-      // Update with actual count from server
-      setUpvoteCount(data.upvoteCount)
+      // Sync with server source of truth
+      setUpvoteCount(data.upvotes)
+      setDownvoteCount(data.downvotes)
+      setIsUpvoted(data.hasUpvoted)
+      setIsDownvoted(data.hasDownvoted)
+
     } catch (err) {
-      console.error('Error upvoting:', err)
+      console.error('Error voting:', err)
+      // Revert/Fetch Latest could go here
     } finally {
       setLoading(false)
     }
-  }, [isUpvoted, upvoteCount, issue.id])
+  }, [isUpvoted, isDownvoted, issue.id])
 
   // Fetch comments when dialog opens
   const handleOpenComments = useCallback(async () => {
@@ -155,7 +191,6 @@ function IssueCard({ issue }: IssueCardProps) {
     }
   }, [commentText, issue.id, comments, commentCount])
 
-  // Handle repost
   const handleRepost = useCallback(async () => {
     try {
       const response = await fetch(`/api/posts/${issue.id}/repost`, {
@@ -169,6 +204,27 @@ function IssueCard({ issue }: IssueCardProps) {
       }
     } catch (err) {
       console.error('Error reposting:', err)
+    }
+  }, [issue.id])
+
+  // Handle delete
+  const handleDelete = useCallback(async (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (!confirm('Are you sure you want to delete this post?')) return
+
+    try {
+      const response = await fetch(`/api/posts/${issue.id}`, {
+        method: 'DELETE',
+      })
+
+      if (response.ok) {
+        // Refresh page or call parent to remove
+        window.location.reload()
+      } else {
+        alert('Failed to delete post. You may not be authorized.')
+      }
+    } catch (err) {
+      console.error('Error deleting post:', err)
     }
   }, [issue.id])
 
@@ -190,7 +246,7 @@ function IssueCard({ issue }: IssueCardProps) {
       {/* Header: User info and time */}
       <div className="flex gap-3">
         {/* User avatar */}
-        <div 
+        <div
           className="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0 cursor-pointer hover:opacity-80 transition"
           onClick={(e) => {
             e.stopPropagation();
@@ -204,7 +260,7 @@ function IssueCard({ issue }: IssueCardProps) {
         <div className="flex-1">
           {/* Author name, handle, and timestamp */}
           <div className="flex items-center gap-2">
-            <span 
+            <span
               className="font-semibold text-gray-900 cursor-pointer hover:underline"
               onClick={(e) => {
                 e.stopPropagation();
@@ -214,25 +270,49 @@ function IssueCard({ issue }: IssueCardProps) {
               {issue.author}
             </span>
             <span className="text-gray-600 text-sm">@{issue.author.replace(/\s/g, '').toLowerCase()}</span>
+
+            {/* Author Rank Badge */}
+            {issue.authorRank && (
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${issue.authorRank === 'Civic Champion' ? 'bg-purple-50 text-purple-700 border-purple-200' :
+                issue.authorRank === 'Community Leader' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                  issue.authorRank === 'Activist' ? 'bg-green-50 text-green-700 border-green-200' :
+                    'bg-gray-50 text-gray-600 border-gray-200'
+                }`}>
+                {issue.authorRank}
+              </span>
+            )}
+
             {issue.authorId && (
               <button
                 onClick={handleFollow}
                 disabled={followLoading}
-                className={`px-3 py-1 text-xs font-semibold rounded-full transition ${
-                  isFollowing
-                    ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-                    : 'bg-blue-500 text-white hover:bg-blue-600'
-                }`}
+                className={`px-3 py-1 text-xs font-semibold rounded-full transition ${isFollowing
+                  ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  : 'bg-blue-500 text-white hover:bg-blue-600'
+                  }`}
               >
                 {followLoading ? '...' : isFollowing ? 'Following' : 'Follow'}
               </button>
             )}
             <span className="text-gray-500">·</span>
             <span className="text-gray-500 text-sm">{issue.timestamp}</span>
-            {/* More options button */}
-            <button className="ml-auto text-gray-500 hover:text-blue-500 p-1 rounded-full hover:bg-blue-50">
-              <MoreHorizontal size={16} />
-            </button>
+
+            {/* More options dropdown */}
+            <div className="ml-auto relative group">
+              <button className="text-gray-500 hover:text-blue-500 p-1 rounded-full hover:bg-blue-50">
+                <MoreHorizontal size={16} />
+              </button>
+
+              {/* Simple Dropdown Content */}
+              <div className="absolute right-0 top-full mt-1 w-32 bg-white rounded-lg shadow-lg border border-gray-100 py-1 hidden group-hover:block z-10">
+                <button
+                  onClick={handleDelete}
+                  className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                >
+                  <span>Delete</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Category and status badges */}
@@ -250,6 +330,14 @@ function IssueCard({ issue }: IssueCardProps) {
 
           {/* Issue title */}
           <h3 className="font-medium text-base mt-2 text-gray-900">{issue.title}</h3>
+
+          {/* Location if available */}
+          {issue.location && (
+            <div className="flex items-center gap-1 text-xs text-gray-500 mt-1">
+              <MapPin size={12} />
+              <span>{issue.location}</span>
+            </div>
+          )}
 
           {/* Issue description */}
           <p className="text-gray-700 text-base mt-2 leading-normal">
@@ -269,7 +357,7 @@ function IssueCard({ issue }: IssueCardProps) {
 
           <div className="mt-3 flex justify-between text-gray-500 max-w-md text-xs font-medium">
             {/* Views counter */}
-            <button 
+            <button
               className="flex items-center gap-2 group text-gray-500 transition p-2 -ml-2 cursor-default"
             >
               <Eye size={16} />
@@ -277,7 +365,7 @@ function IssueCard({ issue }: IssueCardProps) {
             </button>
 
             {/* Comment button */}
-            <button 
+            <button
               onClick={handleOpenComments}
               className="flex items-center gap-2 group hover:text-blue-500 transition p-2"
             >
@@ -285,20 +373,34 @@ function IssueCard({ issue }: IssueCardProps) {
               <span>{commentCount || 0}</span>
             </button>
 
-            {/* Upvote button - shows count and changes color when upvoted */}
-            <button
-              onClick={handleUpvote}
-              disabled={loading}
-              className={`flex items-center gap-2 group transition p-2 disabled:opacity-50 ${
-                isUpvoted ? 'text-green-500' : 'hover:text-green-500'
-              }`}
-            >
-              <ArrowUp size={16} fill={isUpvoted ? 'currentColor' : 'none'} />
-              <span>{upvoteCount || 0}</span>
-            </button>
+            {/* Vote Buttons (Reddit Style) */}
+            <div className="flex items-center bg-gray-100 rounded-full px-2">
+              <button
+                onClick={() => handleVote('upvote')}
+                disabled={loading}
+                className={`p-1.5 rounded-full transition disabled:opacity-50 ${isUpvoted ? 'text-orange-600 bg-orange-100' : 'hover:text-orange-600 hover:bg-black/5'
+                  }`}
+              >
+                <ArrowUp size={16} strokeWidth={2.5} />
+              </button>
+
+              <span className={`px-2 font-bold ${isUpvoted ? 'text-orange-600' : isDownvoted ? 'text-blue-600' : 'text-gray-700'
+                }`}>
+                {upvoteCount - downvoteCount}
+              </span>
+
+              <button
+                onClick={() => handleVote('downvote')}
+                disabled={loading}
+                className={`p-1.5 rounded-full transition disabled:opacity-50 ${isDownvoted ? 'text-blue-600 bg-blue-100' : 'hover:text-blue-600 hover:bg-black/5'
+                  }`}
+              >
+                <ArrowDown size={16} strokeWidth={2.5} />
+              </button>
+            </div>
 
             {/* Repost button */}
-            <button 
+            <button
               onClick={handleRepost}
               className="flex items-center gap-2 group hover:text-blue-500 transition p-2"
             >

@@ -16,7 +16,8 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
   const [imageFile, setImageFile] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const [selectedCategory] = useState("🏗️ Roads");
+  const [selectedLocation, setSelectedLocation] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState("🏗️ Roads");
 
   const handlePost = async () => {
     if (!text.trim() || loading) return;
@@ -39,7 +40,7 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
           title,
           description,
           category: selectedCategory,
-          location: '', // TODO: Add location selection
+          location: selectedLocation || '',
           image: imageFile || '',
         }),
       });
@@ -50,12 +51,13 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
       }
 
       const data = await response.json();
-      
+
       // Clear form
       setText("");
       setRows(3);
       setImagePreview(null);
       setImageFile(null);
+      setSelectedLocation("");
 
       // Notify parent component
       if (onPostCreated) {
@@ -98,10 +100,10 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
           const canvas = document.createElement('canvas');
           const MAX_WIDTH = 1200;
           const MAX_HEIGHT = 1200;
-          
+
           let width = img.width;
           let height = img.height;
-          
+
           if (width > height) {
             if (width > MAX_WIDTH) {
               height *= MAX_WIDTH / width;
@@ -113,13 +115,13 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
               height = MAX_HEIGHT;
             }
           }
-          
+
           canvas.width = width;
           canvas.height = height;
-          
+
           const ctx = canvas.getContext('2d');
           ctx?.drawImage(img, 0, 0, width, height);
-          
+
           // Compress to 70% quality
           const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
           setImagePreview(compressedBase64);
@@ -139,17 +141,43 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
     }
   };
 
+  const handleLocationClick = async () => {
+    try {
+      if (!navigator.geolocation) {
+        setError('Geolocation not supported');
+        return;
+      }
+      setLoading(true);
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          // Simulating reverse geocode
+          await new Promise(r => setTimeout(r, 800));
+          setSelectedLocation(`${latitude.toFixed(4)}, ${longitude.toFixed(4)}`);
+          setLoading(false);
+        },
+        (err) => {
+          setError('Failed to get location');
+          setLoading(false);
+        }
+      );
+    } catch (err: any) {
+      setError(err.message);
+      setLoading(false);
+    }
+  };
+
   return (
     <div
-      className="top-14 z-30 
-        bg-white border-b border-gray-200 
-        px-4 py-3 
+      className="top-14 z-30
+        bg-white border-b border-gray-100
+        px-4 py-4 shadow-sm backdrop-blur-md bg-opacity-95
       "
     >
       {/* Inner layout */}
       <div className="flex gap-4">
         {/* Avatar */}
-        <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full" />
+        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full shadow-md" />
 
         {/* Input & actions */}
         <div className="flex-1">
@@ -157,46 +185,55 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
           <textarea
             value={text}
             onChange={handleTextChange}
-            placeholder="Describe the civic issue..."
+            placeholder="Report a civic issue (First line is title)..."
             disabled={loading}
             className="
-              w-full text-[16px] leading-6 
-              placeholder-gray-500 
-              outline-none resize-none 
+              w-full text-[16px] leading-6
+              placeholder-gray-400 text-gray-800
+              outline-none resize-none
               bg-transparent
               disabled:opacity-50
             "
             rows={rows}
           />
 
+          {/* Location Badge */}
+          {selectedLocation && (
+            <div className="flex items-center gap-2 mt-2 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-md w-fit">
+              <MapPin size={14} />
+              {selectedLocation}
+              <button onClick={() => setSelectedLocation("")} className="ml-1 hover:text-red-500"><X size={12} /></button>
+            </div>
+          )}
+
           {/* Image Preview */}
           {imagePreview && (
             <div className="mt-3 relative inline-block">
-              <img 
-                src={imagePreview} 
-                alt="Preview" 
-                className="max-h-48 rounded-lg border"
+              <img
+                src={imagePreview}
+                alt="Preview"
+                className="max-h-56 rounded-xl border border-gray-200 shadow-sm"
               />
               <button
                 onClick={handleRemoveImage}
-                className="absolute top-2 right-2 bg-black bg-opacity-50 text-white p-1 rounded-full hover:bg-opacity-70"
+                className="absolute top-2 right-2 bg-black/60 text-white p-1.5 rounded-full hover:bg-black/80 transition backdrop-blur-sm"
               >
-                <X size={16} />
+                <X size={14} />
               </button>
             </div>
           )}
 
           {/* Error message */}
           {error && (
-            <div className="mt-2 text-sm text-red-600">
+            <div className="mt-2 text-sm text-red-500 font-medium">
               {error}
             </div>
           )}
 
           {/* Category + actions */}
-          <div className="mt-3 flex items-center justify-between">
+          <div className="mt-3 flex items-center justify-between border-t border-gray-50 pt-3">
             {/* Category badge */}
-            <div className="bg-blue-100 text-blue-800 px-3 py-1.5 rounded-full text-xs font-semibold">
+            <div className="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full text-xs font-bold tracking-wide">
               {selectedCategory}
             </div>
 
@@ -210,20 +247,24 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
                 onChange={handleImageSelect}
                 className="hidden"
               />
-              
+
               {/* Image */}
-              <button 
+              <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={loading}
-                className="text-gray-600 p-2 hover:bg-blue-50 rounded-full transition disabled:opacity-50"
+                className="text-gray-500 p-2 hover:bg-gray-100 rounded-full transition disabled:opacity-50 hover:text-blue-500"
+                title="Add Image"
               >
                 <Image size={20} />
               </button>
 
               {/* Location */}
-              <button 
-                className="text-gray-600 p-2 hover:bg-blue-50 rounded-full transition"
+              <button
+                onClick={handleLocationClick}
+                className={`p-2 rounded-full transition disabled:opacity-50 ${selectedLocation ? 'text-blue-500 bg-blue-50' : 'text-gray-500 hover:bg-gray-100 hover:text-blue-500'
+                  }`}
                 disabled={loading}
+                title="Add Location"
               >
                 <MapPin size={20} />
               </button>

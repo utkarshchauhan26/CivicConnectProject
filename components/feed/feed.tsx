@@ -17,6 +17,7 @@ interface Post {
     email: string
     avatar?: string
     location?: string
+    rank?: string
   }
   authorId: string
   isFollowing: boolean
@@ -29,8 +30,10 @@ interface Post {
   status: 'pending' | 'under-review' | 'in-progress' | 'resolved' | 'closed'
   createdAt: string
   upvotes: string[]
+  downvotes: string[]
   commentCount: number
   upvoteCount: number
+  downvoteCount: number
   repostCount: number
   views?: number
 }
@@ -49,7 +52,7 @@ export default function Feed() {
       const response = await fetch('/api/posts?limit=20', {
         next: { revalidate: 60 } // Cache for 60 seconds
       })
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch posts')
       }
@@ -127,6 +130,7 @@ export default function Feed() {
     id: post._id,
     author: post.author.name,
     authorId: post.authorId || post.author._id,
+    authorRank: post.author.rank,
     avatar: post.author.avatar || getInitials(post.author.name),
     timestamp: getTimeAgo(post.createdAt),
     category: post.category,
@@ -135,11 +139,14 @@ export default function Feed() {
     title: post.title,
     description: post.description,
     upvotes: post.upvoteCount || 0,
+    downvotes: post.downvoteCount || 0,
     comments: post.commentCount || 0,
     reposts: post.repostCount || 0,
     views: post.views || 0,
     image: post.image || null,
-    userUpvoted: false, // TODO: Check if current user upvoted
+    location: post.location || '',
+    userUpvoted: post.upvotes?.includes('CURRENT_USER_ID'), // TODO: Need real user ID check here
+    userDownvoted: post.downvotes?.includes('CURRENT_USER_ID'), // TODO: Need real user ID check here
     isFollowing: post.isFollowing || false,
     status: post.status,
   }))

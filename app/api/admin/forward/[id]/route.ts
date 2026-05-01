@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import dbConnect from '@/lib/mongodb'
 import Post from '@/models/Post'
+import { sendEmail } from '@/lib/email'
 
 export async function PATCH(
   request: NextRequest,
@@ -30,6 +31,22 @@ export async function PATCH(
     if (!updatedPost) {
       return NextResponse.json({ error: 'Post not found during update' }, { status: 404 })
     }
+
+    // Try to get email body parameters
+    const bodyText = await request.text()
+    let emailParams = { to: '', subject: '', body: '' }
+    if (bodyText) {
+      try {
+        emailParams = JSON.parse(bodyText)
+      } catch (e) {}
+    }
+
+    // Use dynamic params or fallback to mock
+    await sendEmail({
+      to: emailParams.to || `${mappedDept.toLowerCase().replace(/\s+/g, '.')}@gov.in`,
+      subject: emailParams.subject || `URGENT COMPLAINT: ${post.title}`,
+      html: emailParams.body || `Complaint Details: ${post.description}`
+    })
 
     return NextResponse.json({ 
       message: 'Complaint forwarded successfully', 

@@ -45,6 +45,23 @@ export default function AdminDashboard() {
 
   // Email Forward Modal State
   const [selectedPost, setSelectedPost] = useState<Post | null>(null)
+  const [emailDraft, setEmailDraft] = useState({
+    to: '',
+    subject: '',
+    body: ''
+  })
+
+  const openForwardModal = (post: Post) => {
+    setSelectedPost(post)
+    const cleanCategoryName = post.category.replace(/[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{FE0F}]/gu, '').trim() || 'General'
+    const targetEmail = `${cleanCategoryName.toLowerCase().replace(/\s+/g, '.')}@gov.in`
+    
+    setEmailDraft({
+      to: targetEmail,
+      subject: `URGENT COMPLAINT: ${post.title}`,
+      body: `Dear ${cleanCategoryName} Official,\n\nA new complaint has been filed by ${post.author?.name || 'a citizen'} (${post.author?.email || 'N/A'}) and routed to your department for immediate action.\n\nComplaint Details:\n${post.description}\n\nPlease review and assign a task force. Log in to the official portal to update the status.\n\n— CivicConnect Admin Router`
+    })
+  }
 
   useEffect(() => {
     const checkAuth = async () => {
@@ -128,7 +145,15 @@ export default function AdminDashboard() {
     const id = selectedPost._id
 
     try {
-      const res = await fetch(`/api/admin/forward/${id}`, { method: 'PATCH' })
+      const res = await fetch(`/api/admin/forward/${id}`, { 
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: emailDraft.to,
+          subject: emailDraft.subject,
+          body: emailDraft.body
+        })
+      })
       if (res.ok) {
         const data = await res.json()
         const updatedPost = data.post
@@ -393,7 +418,7 @@ export default function AdminDashboard() {
                                 <td className="px-6 py-4 text-right">
                                   {post.status === 'Pending' ? (
                                     <button
-                                      onClick={() => setSelectedPost(post)}
+                                      onClick={() => openForwardModal(post)}
                                       disabled={forwardLoading === post._id}
                                       className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50"
                                     >
@@ -535,28 +560,30 @@ export default function AdminDashboard() {
               </div>
               <div className="grid grid-cols-[80px_1fr] items-center gap-2">
                 <span className="text-muted-foreground font-semibold text-right">To:</span>
-                <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 text-blue-700 dark:text-blue-400 px-3 py-1.5 rounded-md font-mono font-bold">
-                  {targetEmail}
-                </div>
+                <input
+                  type="email"
+                  value={emailDraft.to}
+                  onChange={(e) => setEmailDraft({...emailDraft, to: e.target.value})}
+                  className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 text-blue-700 dark:text-blue-400 px-3 py-1.5 rounded-md font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
               </div>
               <div className="grid grid-cols-[80px_1fr] items-center gap-2">
                 <span className="text-muted-foreground font-semibold text-right">Subject:</span>
-                <div className="bg-muted px-3 py-1.5 rounded-md text-foreground font-medium truncate">
-                  URGENT COMPLAINT: {selectedPost.title}
-                </div>
+                <input
+                  type="text"
+                  value={emailDraft.subject}
+                  onChange={(e) => setEmailDraft({...emailDraft, subject: e.target.value})}
+                  className="bg-muted border border-border px-3 py-1.5 rounded-md text-foreground font-medium focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
               </div>
               
-              <div className="mt-6 border border-border rounded-lg p-4 bg-background">
-                <p className="text-muted-foreground mb-4">Dear {cleanCategoryName} Official,</p>
-                <p className="text-foreground mb-4 leading-relaxed">
-                  A new complaint has been filed by <strong className="text-blue-600 dark:text-blue-400">{selectedPost.author?.name || 'a citizen'}</strong> ({selectedPost.author?.email || 'N/A'}) and routed to your department for immediate action.
-                </p>
-                <div className="bg-muted p-4 rounded border border-border mb-4">
-                  <h4 className="font-semibold text-foreground mb-1 border-b border-border pb-1">Complaint Details:</h4>
-                  <p className="text-foreground mt-2 break-words whitespace-pre-wrap">{selectedPost.description}</p>
-                </div>
-                <p className="text-muted-foreground">Please review and assign a task force. Log in to the official portal to update the status.</p>
-                <p className="text-muted-foreground mt-4">— CivicConnect Admin Router</p>
+              <div className="mt-4">
+                <textarea
+                  value={emailDraft.body}
+                  onChange={(e) => setEmailDraft({...emailDraft, body: e.target.value})}
+                  rows={8}
+                  className="w-full bg-background border border-border rounded-lg p-4 text-foreground text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-blue-500 resize-y"
+                />
               </div>
             </div>
 

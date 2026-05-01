@@ -242,7 +242,7 @@ function IssueCard({ issue }: IssueCardProps) {
   const statusBadge = issue.status ? getStatusBadge(issue.status) : null
 
   return (
-    <div className="p-4 hover:bg-gray-50 transition cursor-pointer border-b border-gray-200 last:border-b-0">
+    <div className="p-4 bg-background hover:bg-muted/50 dark:hover:bg-zinc-900/50 transition cursor-pointer border-b border-border last:border-b-0">
       {/* Header: User info and time */}
       <div className="flex gap-3">
         {/* User avatar */}
@@ -261,7 +261,7 @@ function IssueCard({ issue }: IssueCardProps) {
           {/* Author name, handle, and timestamp */}
           <div className="flex items-center gap-2">
             <span
-              className="font-semibold text-gray-900 cursor-pointer hover:underline"
+              className="font-semibold text-foreground cursor-pointer hover:underline"
               onClick={(e) => {
                 e.stopPropagation();
                 if (issue.authorId) router.push(`/profile/${issue.authorId}`);
@@ -269,14 +269,13 @@ function IssueCard({ issue }: IssueCardProps) {
             >
               {issue.author}
             </span>
-            <span className="text-gray-600 text-sm">@{issue.author.replace(/\s/g, '').toLowerCase()}</span>
+            <span className="text-muted-foreground text-sm">@{issue.author.replace(/\s/g, '').toLowerCase()}</span>
 
-            {/* Author Rank Badge */}
             {issue.authorRank && (
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${issue.authorRank === 'Civic Champion' ? 'bg-purple-50 text-purple-700 border-purple-200' :
-                issue.authorRank === 'Community Leader' ? 'bg-blue-50 text-blue-700 border-blue-200' :
-                  issue.authorRank === 'Activist' ? 'bg-green-50 text-green-700 border-green-200' :
-                    'bg-gray-50 text-gray-600 border-gray-200'
+              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${issue.authorRank === 'Civic Champion' ? 'bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400 border-purple-200 dark:border-purple-900' :
+                issue.authorRank === 'Community Leader' ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-900' :
+                  issue.authorRank === 'Activist' ? 'bg-green-50 dark:bg-green-950/40 text-green-700 dark:text-green-400 border-green-200 dark:border-green-900' :
+                    'bg-gray-50 dark:bg-zinc-900/50 text-gray-600 dark:text-zinc-400 border-border'
                 }`}>
                 {issue.authorRank}
               </span>
@@ -287,24 +286,24 @@ function IssueCard({ issue }: IssueCardProps) {
                 onClick={handleFollow}
                 disabled={followLoading}
                 className={`px-3 py-1 text-xs font-semibold rounded-full transition ${isFollowing
-                  ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  ? 'bg-secondary text-secondary-foreground hover:bg-muted'
                   : 'bg-blue-500 text-white hover:bg-blue-600'
                   }`}
               >
                 {followLoading ? '...' : isFollowing ? 'Following' : 'Follow'}
               </button>
             )}
-            <span className="text-gray-500">·</span>
-            <span className="text-gray-500 text-sm">{issue.timestamp}</span>
+            <span className="text-muted-foreground">·</span>
+            <span className="text-muted-foreground text-sm">{issue.timestamp}</span>
 
             {/* More options dropdown */}
             <div className="ml-auto relative group">
-              <button className="text-gray-500 hover:text-blue-500 p-1 rounded-full hover:bg-blue-50">
+              <button className="text-muted-foreground hover:text-blue-500 dark:hover:text-blue-400 p-1 rounded-full hover:bg-blue-50 dark:hover:bg-blue-950/30">
                 <MoreHorizontal size={16} />
               </button>
 
               {/* Simple Dropdown Content */}
-              <div className="absolute right-0 top-full mt-1 w-32 bg-white rounded-lg shadow-lg border border-gray-100 py-1 hidden group-hover:block z-10">
+              <div className="absolute right-0 top-full mt-1 w-32 bg-card rounded-lg shadow-lg border border-border py-1 hidden group-hover:block z-10">
                 <button
                   onClick={handleDelete}
                   className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
@@ -329,7 +328,7 @@ function IssueCard({ issue }: IssueCardProps) {
           </div>
 
           {/* Issue title */}
-          <h3 className="font-medium text-base mt-2 text-gray-900">{issue.title}</h3>
+          <h3 className="font-medium text-base mt-2 text-foreground">{issue.title}</h3>
 
           {/* Location if available */}
           {issue.location && (
@@ -340,13 +339,13 @@ function IssueCard({ issue }: IssueCardProps) {
           )}
 
           {/* Issue description */}
-          <p className="text-gray-700 text-base mt-2 leading-normal">
+          <p className="text-foreground/80 text-base mt-2 leading-normal">
             {issue.description}
           </p>
 
           {/* Image if available */}
           {issue.image && (
-            <div className="mt-3 rounded-2xl overflow-hidden border border-gray-200">
+            <div className="mt-3 rounded-2xl overflow-hidden border border-border">
               <img
                 src={issue.image || "/placeholder.svg"}
                 alt={issue.title}
@@ -355,10 +354,10 @@ function IssueCard({ issue }: IssueCardProps) {
             </div>
           )}
 
-          <div className="mt-3 flex justify-between text-gray-500 max-w-md text-xs font-medium">
+          <div className="mt-3 flex justify-between text-muted-foreground max-w-md text-xs font-medium">
             {/* Views counter */}
             <button
-              className="flex items-center gap-2 group text-gray-500 transition p-2 -ml-2 cursor-default"
+              className="flex items-center gap-2 group text-muted-foreground transition p-2 -ml-2 cursor-default"
             >
               <Eye size={16} />
               <span>{views}</span>
@@ -374,17 +373,17 @@ function IssueCard({ issue }: IssueCardProps) {
             </button>
 
             {/* Vote Buttons (Reddit Style) */}
-            <div className="flex items-center bg-gray-100 rounded-full px-2">
+            <div className="flex items-center bg-secondary dark:bg-zinc-900 rounded-full px-2">
               <button
                 onClick={() => handleVote('upvote')}
                 disabled={loading}
-                className={`p-1.5 rounded-full transition disabled:opacity-50 ${isUpvoted ? 'text-orange-600 bg-orange-100' : 'hover:text-orange-600 hover:bg-black/5'
+                className={`p-1.5 rounded-full transition disabled:opacity-50 ${isUpvoted ? 'text-orange-600 bg-orange-100 dark:bg-orange-950/40' : 'hover:text-orange-600 hover:bg-black/5 dark:hover:bg-white/5'
                   }`}
               >
                 <ArrowUp size={16} strokeWidth={2.5} />
               </button>
 
-              <span className={`px-2 font-bold ${isUpvoted ? 'text-orange-600' : isDownvoted ? 'text-blue-600' : 'text-gray-700'
+              <span className={`px-2 font-bold ${isUpvoted ? 'text-orange-600' : isDownvoted ? 'text-blue-600' : 'text-foreground'
                 }`}>
                 {upvoteCount - downvoteCount}
               </span>
@@ -392,7 +391,7 @@ function IssueCard({ issue }: IssueCardProps) {
               <button
                 onClick={() => handleVote('downvote')}
                 disabled={loading}
-                className={`p-1.5 rounded-full transition disabled:opacity-50 ${isDownvoted ? 'text-blue-600 bg-blue-100' : 'hover:text-blue-600 hover:bg-black/5'
+                className={`p-1.5 rounded-full transition disabled:opacity-50 ${isDownvoted ? 'text-blue-600 bg-blue-100 dark:bg-blue-950/40' : 'hover:text-blue-600 hover:bg-black/5 dark:hover:bg-white/5'
                   }`}
               >
                 <ArrowDown size={16} strokeWidth={2.5} />
@@ -418,28 +417,28 @@ function IssueCard({ issue }: IssueCardProps) {
 
       {/* Comment Dialog */}
       {showComments && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
+        <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-background rounded-lg max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col border border-border shadow-2xl">
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b">
-              <h2 className="text-xl font-bold">Comments</h2>
+            <div className="flex items-center justify-between p-4 border-b border-border">
+              <h2 className="text-xl font-bold text-foreground">Comments</h2>
               <button
                 onClick={() => setShowComments(false)}
-                className="p-2 hover:bg-gray-100 rounded-full"
+                className="p-2 hover:bg-muted rounded-full transition"
               >
                 <X size={20} />
               </button>
             </div>
 
             {/* Post Preview */}
-            <div className="p-4 border-b bg-gray-50">
+            <div className="p-4 border-b border-border bg-secondary dark:bg-zinc-900/50">
               <div className="flex gap-3">
                 <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center text-white font-bold text-sm">
                   {issue.avatar}
                 </div>
                 <div className="flex-1">
-                  <div className="font-bold">{issue.author}</div>
-                  <p className="text-sm text-gray-600 mt-1">{issue.title}</p>
+                  <div className="font-bold text-foreground">{issue.author}</div>
+                  <p className="text-sm text-muted-foreground mt-1">{issue.title}</p>
                 </div>
               </div>
             </div>
@@ -447,22 +446,22 @@ function IssueCard({ issue }: IssueCardProps) {
             {/* Comments List */}
             <div className="flex-1 overflow-y-auto p-4">
               {loadingComments ? (
-                <div className="text-center py-8 text-gray-500">Loading comments...</div>
+                <div className="text-center py-8 text-muted-foreground">Loading comments...</div>
               ) : comments.length === 0 ? (
-                <div className="text-center py-8 text-gray-500">No comments yet. Be the first!</div>
+                <div className="text-center py-8 text-muted-foreground">No comments yet. Be the first!</div>
               ) : (
                 <div className="space-y-4">
                   {comments.map((comment) => (
                     <div key={comment._id} className="flex gap-3">
-                      <div className="w-8 h-8 bg-gray-300 rounded-full flex-shrink-0" />
+                      <div className="w-8 h-8 bg-muted rounded-full flex-shrink-0" />
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm">{comment.author?.name}</span>
-                          <span className="text-gray-500 text-xs">
+                          <span className="font-bold text-sm text-foreground">{comment.author?.name}</span>
+                          <span className="text-muted-foreground text-xs">
                             {new Date(comment.createdAt).toLocaleDateString()}
                           </span>
                         </div>
-                        <p className="text-sm mt-1">{comment.content}</p>
+                        <p className="text-sm mt-1 text-foreground/80">{comment.content}</p>
                       </div>
                     </div>
                   ))}
@@ -471,13 +470,13 @@ function IssueCard({ issue }: IssueCardProps) {
             </div>
 
             {/* Comment Input */}
-            <div className="p-4 border-t">
+            <div className="p-4 border-t border-border bg-background">
               <div className="flex gap-3">
                 <textarea
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   placeholder="Write a comment..."
-                  className="flex-1 border rounded-lg p-3 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="flex-1 border border-border bg-secondary/50 rounded-lg p-3 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-foreground placeholder-muted-foreground"
                   rows={2}
                 />
                 <button

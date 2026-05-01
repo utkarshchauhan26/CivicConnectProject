@@ -67,11 +67,11 @@ export default function NewsPage() {
   const getCategoryColor = (category: string) => {
     switch (category) {
       case 'local':
-        return 'bg-blue-100 text-blue-700'
+        return 'bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400'
       case 'schemes':
-        return 'bg-green-100 text-green-700'
+        return 'bg-green-100 dark:bg-green-950/40 text-green-700 dark:text-green-400'
       default:
-        return 'bg-purple-100 text-purple-700'
+        return 'bg-purple-100 dark:bg-purple-950/40 text-purple-700 dark:text-purple-400'
     }
   }
 
@@ -107,12 +107,12 @@ export default function NewsPage() {
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h1 className="text-4xl font-bold text-gray-900 flex items-center gap-3">
+            <h1 className="text-4xl font-bold text-foreground flex items-center gap-3">
               <Newspaper className="w-10 h-10 text-blue-600" />
               Civic News
             </h1>
             {userCity && (
-              <p className="text-gray-600 mt-2 flex items-center gap-2">
+              <p className="text-muted-foreground mt-2 flex items-center gap-2">
                 <MapPin className="w-4 h-4" />
                 Showing news for <span className="font-semibold">{userCity}</span>
               </p>
@@ -128,7 +128,7 @@ export default function NewsPage() {
             Refresh
           </Button>
         </div>
-        <p className="text-gray-600">
+        <p className="text-muted-foreground">
           Stay updated with local news, government schemes, scholarships, and civic achievements
         </p>
       </div>
@@ -163,9 +163,9 @@ export default function NewsPage() {
       {/* News Articles */}
       {!loading && filteredArticles.length === 0 && (
         <Card className="p-12 text-center">
-          <Newspaper className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-          <h3 className="text-xl font-semibold text-gray-700 mb-2">No news found</h3>
-          <p className="text-gray-500">Try refreshing or check back later</p>
+          <Newspaper className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
+          <h3 className="text-xl font-semibold text-foreground mb-2">No news found</h3>
+          <p className="text-muted-foreground">Try refreshing or check back later</p>
         </Card>
       )}
 
@@ -183,11 +183,11 @@ export default function NewsPage() {
                           {getCategoryLabel(article.category)}
                         </span>
                       </Badge>
-                      <span className="text-sm text-gray-500">
+                      <span className="text-sm text-muted-foreground">
                         {formatDate(article.publishedAt)}
                       </span>
                     </div>
-                    <CardTitle className="text-xl font-bold text-gray-900 hover:text-blue-600 cursor-pointer">
+                    <CardTitle className="text-xl font-bold text-foreground hover:text-blue-600 dark:hover:text-blue-400 cursor-pointer">
                       <a href={article.url} target="_blank" rel="noopener noreferrer">
                         {article.title}
                       </a>
@@ -203,11 +203,11 @@ export default function NewsPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <CardDescription className="text-gray-700 mb-4 line-clamp-3">
+                <CardDescription className="text-foreground/80 mb-4 line-clamp-3">
                   {article.description}
                 </CardDescription>
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Newspaper className="w-4 h-4" />
                     <span>{article.source.name}</span>
                   </div>
@@ -231,25 +231,25 @@ export default function NewsPage() {
 
       {/* Stats Footer */}
       {!loading && filteredArticles.length > 0 && (
-        <div className="mt-8 p-6 bg-blue-50 rounded-lg">
+        <div className="mt-8 p-6 bg-secondary dark:bg-zinc-900/50 rounded-lg">
           <div className="grid grid-cols-3 gap-4 text-center">
             <div>
-              <p className="text-2xl font-bold text-blue-600">
+              <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                 {articles.filter(a => a.category === 'local').length}
               </p>
-              <p className="text-sm text-gray-600">Local News</p>
+              <p className="text-sm text-muted-foreground">Local News</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-green-600">
+              <p className="text-2xl font-bold text-green-600 dark:text-green-400">
                 {articles.filter(a => a.category === 'schemes').length}
               </p>
-              <p className="text-sm text-gray-600">Schemes & Scholarships</p>
+              <p className="text-sm text-muted-foreground">Schemes & Scholarships</p>
             </div>
             <div>
-              <p className="text-2xl font-bold text-purple-600">
+              <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                 {articles.filter(a => a.category === 'general').length}
               </p>
-              <p className="text-sm text-gray-600">General News</p>
+              <p className="text-sm text-muted-foreground">General News</p>
             </div>
           </div>
         </div>

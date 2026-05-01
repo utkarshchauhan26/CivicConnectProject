@@ -6,6 +6,8 @@ import Post from '@/models/Post'
 import User from '@/models/User'
 import jwt from 'jsonwebtoken'
 import { sendEmail } from '@/lib/email'
+import { spawn } from 'child_process'
+import path from 'path'
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production'
 
@@ -33,36 +35,33 @@ function mapCategory(mlCategory: string): { display: string; icon: string } {
   return CATEGORY_MAP[mlCategory] || DEFAULT_CATEGORY
 }
 
-// Classify text using ML model (placeholder - will be enhanced)
-async function classifyComplaint(text: string): Promise<string> {
-  // For now, use simple keyword matching
-  // In production, this would call your Python ML model via API
-
-  const lowerText = text.toLowerCase()
-
-  if (lowerText.includes('road') || lowerText.includes('pothole') || lowerText.includes('transport') || lowerText.includes('bus')) {
-    return 'Roads & Transport'
-  } else if (lowerText.includes('water') || lowerText.includes('drainage') || lowerText.includes('waterlog')) {
-    return 'Water & Drainage'
-  } else if (lowerText.includes('garbage') || lowerText.includes('waste') || lowerText.includes('sanitation')) {
-    return 'Garbage & Sanitation'
-  } else if (lowerText.includes('electric') || lowerText.includes('power') || lowerText.includes('voltage')) {
-    return 'Electricity'
-  } else if (lowerText.includes('pollution') || lowerText.includes('environment') || lowerText.includes('noise')) {
-    return 'Environmental Issue'
-  } else if (lowerText.includes('hospital') || lowerText.includes('health') || lowerText.includes('doctor')) {
-    return 'Healthcare'
-  } else if (lowerText.includes('school') || lowerText.includes('college') || lowerText.includes('education') || lowerText.includes('admission')) {
-    return 'Education Admin'
-  } else if (lowerText.includes('police') || lowerText.includes('safety') || lowerText.includes('harassment') || lowerText.includes('theft')) {
-    return 'Law & Order'
-  } else if (lowerText.includes('bribe') || lowerText.includes('corrupt') || lowerText.includes('fraud')) {
-    return 'Corruption'
-  } else if (lowerText.includes('cattle') || lowerText.includes('dog') || lowerText.includes('animal') || lowerText.includes('stray')) {
-    return 'Animal-related'
+// Classify text and check for abuse using FastAPI ML Server
+async function processComplaintML(text: string, aiModel: string): Promise<any> {
+  try {
+    const endpoint = aiModel === 'bert' 
+      ? 'http://127.0.0.1:8000/classify' 
+      : 'http://127.0.0.1:8000/classify_standard';
+      
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ complaint_text: text })
+    });
+    
+    if (!response.ok) {
+      console.error('FastAPI returned error:', response.statusText);
+      return { status: 'accepted', predicted_issue: 'Other' };
+    }
+    
+    const result = await response.json();
+    if (result.error) throw new Error(result.error);
+    
+    return result;
+  } catch (err) {
+    console.error('Failed to communicate with FastAPI server:', err);
+    // Fallback to safe acceptance if ML API breaks
+    return { status: 'accepted', predicted_issue: 'Other' };
   }
-
-  return 'Other'
 }
 
 export async function POST(request: NextRequest) {
@@ -81,8 +80,7 @@ export async function POST(request: NextRequest) {
 
     await dbConnect()
 
-    const body = await request.json()
-    const { title, description, location, image } = body
+    const { title, description, category, location, image, aiModel = 'bert' } = await request.json()
 
     // Validation
     if (!title || !description) {
@@ -102,8 +100,17 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // Classify the complaint using ML
-    const mlCategory = await classifyComplaint(title + ' ' + description)
+    // Check abuse and classify using ML Pipeline
+    const mlResult = await processComplaintML(title + ' ' + description, aiModel)
+    
+    if (mlResult.status === 'rejected') {
+      return NextResponse.json(
+        { error: `Post blocked: ${mlResult.reason || 'Inappropriate content detected.'}` },
+        { status: 403 }
+      )
+    }
+
+    const mlCategory = mlResult.predicted_issue || 'Other'
     const categoryInfo = mapCategory(mlCategory)
 
     // Create post
@@ -118,6 +125,8 @@ export async function POST(request: NextRequest) {
       upvotes: [],
       status: 'pending',
       priority: 'medium',
+      confidenceScore: mlResult.confidence || 0.85,
+      aiModelUsed: aiModel === 'bert' ? 'BERT ⚡' : 'Standard',
     })
 
     // Gamification: Add points to user

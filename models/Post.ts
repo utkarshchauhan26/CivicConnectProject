@@ -14,8 +14,11 @@ export interface IPost extends Document {
   upvotes: mongoose.Types.ObjectId[]
   downvotes: mongoose.Types.ObjectId[]
   reposts: mongoose.Types.ObjectId[]
-  status: 'pending' | 'under-review' | 'in-progress' | 'resolved' | 'closed'
+  status: 'pending' | 'under-review' | 'in-progress' | 'resolved' | 'closed' | 'Pending' | 'Sent'
   priority: 'low' | 'medium' | 'high' | 'urgent'
+  department?: string
+  confidenceScore?: number
+  aiModelUsed?: string
   createdAt: Date
   updatedAt: Date
 }
@@ -54,6 +57,11 @@ const PostSchema = new Schema<IPost>(
         '🎓 Education',
         '👮 Safety',
         '🚌 Transport',
+        '💰 Banking',
+        '⚖️ Corruption',
+        '🏠 Property',
+        '📄 Documentation',
+        '🐕 Animals',
         '📱 Other',
       ],
     },
@@ -89,13 +97,25 @@ const PostSchema = new Schema<IPost>(
     ],
     status: {
       type: String,
-      enum: ['pending', 'under-review', 'in-progress', 'resolved', 'closed'],
-      default: 'pending',
+      enum: ['pending', 'under-review', 'in-progress', 'resolved', 'closed', 'Pending', 'Sent'],
+      default: 'Pending',
     },
     priority: {
       type: String,
       enum: ['low', 'medium', 'high', 'urgent'],
       default: 'medium',
+    },
+    department: {
+      type: String,
+      default: '',
+    },
+    confidenceScore: {
+      type: Number,
+      default: 0,
+    },
+    aiModelUsed: {
+      type: String,
+      default: 'Standard',
     },
   },
   {
@@ -108,4 +128,9 @@ PostSchema.index({ author: 1, createdAt: -1 })
 PostSchema.index({ category: 1, status: 1 })
 PostSchema.index({ status: 1, priority: -1 })
 
-export default models.Post || model<IPost>('Post', PostSchema)
+// Forcefully clear the Next.js cache for this model so we don't have to restart the server
+if (mongoose.models.Post) {
+  delete mongoose.models.Post
+}
+
+export default model<IPost>('Post', PostSchema)

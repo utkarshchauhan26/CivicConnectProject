@@ -44,6 +44,13 @@ venv/
 ENV/
 .venv
 
+# Machine Learning
+backend/models/
+*.pkl
+*.csv
+*.npy
+*.safetensors
+
 # IDEs
 .vscode/
 .idea/

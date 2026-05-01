@@ -4,6 +4,9 @@ import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import { User, MapPin, Calendar, Users, UserPlus, Loader2 } from 'lucide-react'
 import IssueCard from '@/components/feed/issue-card'
+import Navbar from '@/components/layout/navbar'
+import Sidebar from '@/components/layout/sidebar'
+import MobileBottomNav from '@/components/layout/mobile-bottom-nav'
 
 export default function ProfilePage() {
   const params = useParams()
@@ -92,15 +95,26 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="max-w-4xl mx-auto">
-      {/* Profile Header */}
-      <div className="bg-gradient-to-br from-blue-500 to-purple-600 h-48" />
+    <div className="flex h-screen bg-background overflow-hidden">
+      {/* Left Sidebar */}
+      <div className="hidden md:flex w-60 border-r border-border flex-col bg-background flex-shrink-0">
+        <Sidebar />
+      </div>
 
-      <div className="bg-white border-b">
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Navbar />
+
+        <div className="flex-1 overflow-y-auto">
+          <div className="max-w-3xl mx-auto border-x border-border min-h-full pb-20 md:pb-0">
+            {/* Profile Header */}
+            <div className="bg-gradient-to-br from-blue-500 to-purple-600 h-48" />
+
+            <div className="bg-card border-b border-border">
         <div className="px-6 pb-4">
           {/* Avatar */}
           <div className="flex items-end justify-between -mt-16 mb-4">
-            <div className="w-32 h-32 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full border-4 border-white flex items-center justify-center text-white font-bold text-4xl">
+            <div className="w-32 h-32 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full border-4 border-background flex items-center justify-center text-white font-bold text-4xl">
               {user.avatar || user.name?.charAt(0).toUpperCase()}
             </div>
 
@@ -109,7 +123,7 @@ export default function ProfilePage() {
               onClick={handleFollow}
               disabled={followLoading}
               className={`px-6 py-2 font-semibold rounded-full transition flex items-center gap-2 ${isFollowing
-                ? 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                ? 'bg-secondary text-secondary-foreground hover:bg-muted'
                 : 'bg-blue-500 text-white hover:bg-blue-600'
                 }`}
             >
@@ -126,41 +140,41 @@ export default function ProfilePage() {
 
           {/* User Info */}
           <div className="mb-4">
-            <h1 className="text-2xl font-bold text-gray-900">{user.name}</h1>
-            <p className="text-gray-600">@{user.name?.replace(/\s/g, '').toLowerCase()}</p>
+            <h1 className="text-2xl font-bold text-foreground">{user.name}</h1>
+            <p className="text-muted-foreground">@{user.name?.replace(/\s/g, '').toLowerCase()}</p>
 
             {user.email && (
-              <p className="text-gray-600 mt-2">{user.email}</p>
+              <p className="text-muted-foreground mt-2">{user.email}</p>
             )}
           </div>
 
           {/* Stats */}
           <div className="flex gap-6 text-sm mb-4">
             {user.location && (
-              <div className="flex items-center gap-1 text-gray-600">
+              <div className="flex items-center gap-1 text-muted-foreground">
                 <MapPin size={16} />
                 {user.location}
               </div>
             )}
-            <div className="flex items-center gap-1 text-gray-600">
+            <div className="flex items-center gap-1 text-muted-foreground">
               <Calendar size={16} />
               Joined {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
             </div>
           </div>
 
           {/* Gamification Stats */}
-          <div className="flex gap-4 mb-2 bg-gray-50 p-3 rounded-xl border border-gray-100">
-            <div className="text-center px-4 border-r border-gray-200">
-              <div className="text-xl font-bold text-blue-600">{user.points || 0}</div>
-              <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Points</div>
+          <div className="flex gap-4 mb-2 bg-secondary dark:bg-zinc-900/50 p-3 rounded-xl border border-border">
+            <div className="text-center px-4 border-r border-border">
+              <div className="text-xl font-bold text-blue-600 dark:text-blue-400">{user.points || 0}</div>
+              <div className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Points</div>
             </div>
-            <div className="text-center px-4 border-r border-gray-200">
-              <div className="text-xl font-bold text-purple-600">{user.rank || 'Citizen'}</div>
-              <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Rank</div>
+            <div className="text-center px-4 border-r border-border">
+              <div className="text-xl font-bold text-purple-600 dark:text-purple-400">{user.rank || 'Citizen'}</div>
+              <div className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Rank</div>
             </div>
             <div className="text-center px-4">
-              <div className="text-xl font-bold text-green-600">{user.badges?.length || 0}</div>
-              <div className="text-xs text-gray-500 font-medium uppercase tracking-wide">Badges</div>
+              <div className="text-xl font-bold text-green-600 dark:text-green-400">{user.badges?.length || 0}</div>
+              <div className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Badges</div>
             </div>
           </div>
 
@@ -170,26 +184,26 @@ export default function ProfilePage() {
               onClick={() => setActiveTab('following')}
               className="hover:underline"
             >
-              <span className="font-bold text-gray-900">{user.followingCount || 0}</span>
-              <span className="text-gray-600 ml-1">Following</span>
+              <span className="font-bold text-foreground">{user.followingCount || 0}</span>
+              <span className="text-muted-foreground ml-1">Following</span>
             </button>
             <button
               onClick={() => setActiveTab('followers')}
               className="hover:underline"
             >
-              <span className="font-bold text-gray-900">{user.followersCount || 0}</span>
-              <span className="text-gray-600 ml-1">Followers</span>
+              <span className="font-bold text-foreground">{user.followersCount || 0}</span>
+              <span className="text-muted-foreground ml-1">Followers</span>
             </button>
           </div>
         </div>
 
         {/* Tabs */}
-        <div className="flex border-t">
+        <div className="flex border-t border-border">
           <button
             onClick={() => setActiveTab('posts')}
             className={`flex-1 py-4 font-semibold transition ${activeTab === 'posts'
-              ? 'text-blue-600 border-b-2 border-blue-600'
-              : 'text-gray-600 hover:bg-gray-50'
+              ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+              : 'text-muted-foreground hover:bg-muted'
               }`}
           >
             Reported Issues
@@ -197,8 +211,8 @@ export default function ProfilePage() {
           <button
             onClick={() => setActiveTab('followers')}
             className={`flex-1 py-4 font-semibold transition ${activeTab === 'followers'
-              ? 'text-blue-600 border-b-2 border-blue-600'
-              : 'text-gray-600 hover:bg-gray-50'
+              ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+              : 'text-muted-foreground hover:bg-muted'
               }`}
           >
             Followers
@@ -206,8 +220,8 @@ export default function ProfilePage() {
           <button
             onClick={() => setActiveTab('following')}
             className={`flex-1 py-4 font-semibold transition ${activeTab === 'following'
-              ? 'text-blue-600 border-b-2 border-blue-600'
-              : 'text-gray-600 hover:bg-gray-50'
+              ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+              : 'text-muted-foreground hover:bg-muted'
               }`}
           >
             Following
@@ -216,11 +230,11 @@ export default function ProfilePage() {
       </div>
 
       {/* Content */}
-      <div className="bg-white">
+      <div className="bg-background">
         {activeTab === 'posts' && (
           <div>
             {posts.length === 0 ? (
-              <div className="text-center py-12 text-gray-600">
+              <div className="text-center py-12 text-muted-foreground">
                 No posts yet
               </div>
             ) : (
@@ -257,16 +271,23 @@ export default function ProfilePage() {
         )}
 
         {activeTab === 'followers' && (
-          <div className="p-6 text-center text-gray-600">
+          <div className="p-6 text-center text-muted-foreground">
             Followers list coming soon
           </div>
         )}
-
         {activeTab === 'following' && (
-          <div className="p-6 text-center text-gray-600">
+          <div className="p-6 text-center text-muted-foreground">
             Following list coming soon
           </div>
         )}
+      </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Bottom Nav */}
+      <div className="fixed bottom-0 left-0 right-0 md:hidden bg-background border-t border-border z-50">
+        <MobileBottomNav />
       </div>
     </div>
   )

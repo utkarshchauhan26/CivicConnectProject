@@ -17,8 +17,8 @@ import os
 # Get project root (one level up from src)
 PROJECT_ROOT = os.path.dirname(os.path.dirname(__file__))
 
-DATA_PATH = os.path.join(PROJECT_ROOT, "data", "civicconnect_dataset.csv")
-MODEL_PATH = os.path.join(PROJECT_ROOT, "models", "complaint_classifier.pkl")
+DATA_PATH = os.path.join(PROJECT_ROOT, "backend", "civicconnect_dataset.csv")
+MODEL_PATH = os.path.join(PROJECT_ROOT, "backend", "complaint_classifier.pkl")
 
 print("Using dataset from:", DATA_PATH)
 print("Saving model to:", MODEL_PATH)

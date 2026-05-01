@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 
     // Get user
     const user = await User.findById(decoded.userId)
-      .select('name email avatar location followers following')
+      .select('name email avatar location followers following role points rank badges')
       .lean()
 
     if (!user) {

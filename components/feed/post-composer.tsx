@@ -18,6 +18,7 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
 
   const [selectedLocation, setSelectedLocation] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState("🏗️ Roads");
+  const [aiModel, setAiModel] = useState<'bert' | 'standard'>('bert');
 
   const handlePost = async () => {
     if (!text.trim() || loading) return;
@@ -42,6 +43,7 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
           category: selectedCategory,
           location: selectedLocation || '',
           image: imageFile || '',
+          aiModel,
         }),
       });
 
@@ -64,7 +66,6 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
         onPostCreated(data.post);
       }
     } catch (err: any) {
-      console.error('Error creating post:', err);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -170,8 +171,8 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
   return (
     <div
       className="top-14 z-30
-        bg-white border-b border-gray-100
-        px-4 py-4 shadow-sm backdrop-blur-md bg-opacity-95
+        bg-background border-b border-border
+        px-4 py-4 shadow-sm backdrop-blur-md bg-opacity-95 dark:bg-opacity-95
       "
     >
       {/* Inner layout */}
@@ -181,7 +182,6 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
 
         {/* Input & actions */}
         <div className="flex-1">
-          {/* Text input */}
           <textarea
             value={text}
             onChange={handleTextChange}
@@ -189,7 +189,7 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
             disabled={loading}
             className="
               w-full text-[16px] leading-6
-              placeholder-gray-400 text-gray-800
+              placeholder-muted-foreground text-foreground
               outline-none resize-none
               bg-transparent
               disabled:opacity-50
@@ -199,7 +199,7 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
 
           {/* Location Badge */}
           {selectedLocation && (
-            <div className="flex items-center gap-2 mt-2 text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-md w-fit">
+            <div className="flex items-center gap-2 mt-2 text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-1 rounded-md w-fit">
               <MapPin size={14} />
               {selectedLocation}
               <button onClick={() => setSelectedLocation("")} className="ml-1 hover:text-red-500"><X size={12} /></button>
@@ -212,7 +212,7 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
               <img
                 src={imagePreview}
                 alt="Preview"
-                className="max-h-56 rounded-xl border border-gray-200 shadow-sm"
+                className="max-h-56 rounded-xl border border-border shadow-sm"
               />
               <button
                 onClick={handleRemoveImage}
@@ -231,10 +231,36 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
           )}
 
           {/* Category + actions */}
-          <div className="mt-3 flex items-center justify-between border-t border-gray-50 pt-3">
+          <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
             {/* Category badge */}
-            <div className="bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full text-xs font-bold tracking-wide">
+            <div className="bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 px-3 py-1.5 rounded-full text-xs font-bold tracking-wide">
               {selectedCategory}
+            </div>
+
+            {/* AI Model Toggle */}
+            <div className="flex items-center bg-muted/50 rounded-full p-1 border border-border/50">
+              <button
+                onClick={() => setAiModel('bert')}
+                className={`text-[11px] font-bold px-3 py-1 rounded-full transition-all duration-300 flex items-center gap-1 ${
+                  aiModel === 'bert' 
+                    ? 'bg-blue-500 text-white shadow-md' 
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+                title="Advanced Deep Learning Contextual Model"
+              >
+                BERT ⚡
+              </button>
+              <button
+                onClick={() => setAiModel('standard')}
+                className={`text-[11px] font-bold px-3 py-1 rounded-full transition-all duration-300 ${
+                  aiModel === 'standard' 
+                    ? 'bg-zinc-700 text-white shadow-md' 
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+                title="Standard Keyword-based Machine Learning Model"
+              >
+                Standard
+              </button>
             </div>
 
             {/* Action buttons */}
@@ -252,7 +278,7 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
               <button
                 onClick={() => fileInputRef.current?.click()}
                 disabled={loading}
-                className="text-gray-500 p-2 hover:bg-gray-100 rounded-full transition disabled:opacity-50 hover:text-blue-500"
+                className="text-muted-foreground p-2 hover:bg-muted rounded-full transition disabled:opacity-50 hover:text-blue-500"
                 title="Add Image"
               >
                 <Image size={20} />
@@ -261,7 +287,7 @@ export default function PostComposer({ onPostCreated }: PostComposerProps) {
               {/* Location */}
               <button
                 onClick={handleLocationClick}
-                className={`p-2 rounded-full transition disabled:opacity-50 ${selectedLocation ? 'text-blue-500 bg-blue-50' : 'text-gray-500 hover:bg-gray-100 hover:text-blue-500'
+                className={`p-2 rounded-full transition disabled:opacity-50 ${selectedLocation ? 'text-blue-500 bg-blue-50 dark:bg-blue-950/40' : 'text-muted-foreground hover:bg-muted hover:text-blue-500'
                   }`}
                 disabled={loading}
                 title="Add Location"

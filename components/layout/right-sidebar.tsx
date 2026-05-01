@@ -1,124 +1,85 @@
-// Right sidebar for desktop - shows trending issues and suggested schemes
-// Similar to Twitter's "What's happening" section
-
 'use client'
 
+import { useEffect, useState } from 'react'
+
 export default function RightSidebar() {
-  // Sample trending issues data
-  const trendingIssues = [
-    {
-      id: 1,
-      title: 'Pothole Repair Campaign',
-      posts: '2.5K posts',
-      category: '🏗️ Roads',
-      upvotes: 1240,
-      progress: 65,
-    },
-    {
-      id: 2,
-      title: 'Water Supply Issues',
-      posts: '1.8K posts',
-      category: '💧 Water',
-      upvotes: 892,
-      progress: 45,
-    },
-    {
-      id: 3,
-      title: 'Garbage Collection',
-      posts: '1.2K posts',
-      category: '🚮 Sanitation',
-      upvotes: 654,
-      progress: 72,
-    },
-    {
-      id: 4,
-      title: 'Street Lighting Project',
-      posts: '890 posts',
-      category: '⚡ Electricity',
-      upvotes: 423,
-      progress: 38,
-    },
+  const [trendingIssues, setTrendingIssues] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const fetchTrending = async () => {
+      try {
+        const res = await fetch('/api/posts/trending')
+        if (res.ok) {
+          const data = await res.json()
+          setTrendingIssues(data.trending || [])
+        }
+      } catch (err) {
+        console.error("Failed to fetch trending:", err)
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchTrending()
+  }, [])
+
+  const suggestedSchemes = [
+    { id: 1, name: 'Urban Development Grant', description: 'For local infrastructure projects' },
+    { id: 2, name: 'Community Fund',          description: 'Support community initiatives' },
+    { id: 3, name: 'Green Initiative',        description: 'Environmental conservation program' },
   ]
 
-  // Sample schemes data
-  const suggestedSchemes = [
-    {
-      id: 1,
-      name: 'Urban Development Grant',
-      description: 'For local infrastructure projects',
-    },
-    {
-      id: 2,
-      name: 'Community Fund',
-      description: 'Support community initiatives',
-    },
-    {
-      id: 3,
-      name: 'Green Initiative',
-      description: 'Environmental conservation program',
-    },
-  ]
+  const sectionClass = 'bg-secondary dark:bg-zinc-900/80 border border-border rounded-2xl p-4'
+  const itemHover    = 'p-2 hover:bg-muted dark:hover:bg-zinc-800 cursor-pointer rounded-xl transition-colors'
 
   return (
-    <div className="px-3 py-2 space-y-2 overflow-y-auto">
-      {/* Trending section - title and compact cards */}
-      <div className="bg-gray-50 rounded-2xl p-3">
-        <h2 className="text-lg font-bold mb-2">Trending</h2>
-        <div className="space-y-2">
+    <div className="px-3 py-3 space-y-3 overflow-y-auto">
+      {/* Trending */}
+      <div className={sectionClass}>
+        <h2 className="text-base font-bold mb-3 text-foreground">Trending</h2>
+        <div className="space-y-1">
           {trendingIssues.map((trend) => (
-            <div
-              key={trend.id}
-              className="p-2 hover:bg-gray-100 cursor-pointer rounded transition"
-            >
-              <div className="text-xs text-gray-500 mb-0.5">{trend.category}</div>
-              <div className="font-bold text-sm leading-tight">{trend.title}</div>
-              <div className="flex items-center gap-2 mt-1">
-                <span className="text-xs text-gray-500">👆 {trend.upvotes}</span>
-                {/* Mini progress bar */}
-                <div className="flex-1 h-1 bg-gray-200 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-blue-500 transition"
-                    style={{ width: `${trend.progress}%` }}
-                  />
+            <div key={trend.id} className={itemHover}>
+              <div className="text-xs text-muted-foreground mb-0.5">{trend.category}</div>
+              <div className="font-bold text-sm text-foreground leading-tight">{trend.title}</div>
+              <div className="flex items-center gap-2 mt-1.5">
+                <span className="text-xs text-muted-foreground">👆 {trend.upvotes}</span>
+                <div className="flex-1 h-1 bg-muted rounded-full overflow-hidden">
+                  <div className="h-full bg-blue-500 transition-all duration-1000" style={{ width: `${trend.progress}%` }} />
                 </div>
-                <span className="text-xs text-gray-500">{trend.progress}%</span>
               </div>
-              <div className="text-xs text-gray-500 mt-0.5">{trend.posts}</div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Suggested Schemes section - compact layout */}
-      <div className="bg-gray-50 rounded-2xl p-3">
-        <h2 className="text-lg font-bold mb-2">Schemes</h2>
-        <div className="space-y-2">
+      {/* Schemes */}
+      <div className={sectionClass}>
+        <h2 className="text-base font-bold mb-3 text-foreground">Schemes</h2>
+        <div className="space-y-1">
           {suggestedSchemes.map((scheme) => (
-            <div
-              key={scheme.id}
-              className="p-2 hover:bg-gray-100 cursor-pointer rounded transition"
-            >
-              <div className="font-bold text-sm">{scheme.name}</div>
-              <div className="text-xs text-gray-600 mb-1">{scheme.description}</div>
-              <button className="text-xs text-blue-500 font-semibold hover:underline">
-                Learn more
+            <div key={scheme.id} className={itemHover}>
+              <div className="font-bold text-sm text-foreground">{scheme.name}</div>
+              <div className="text-xs text-muted-foreground mb-1">{scheme.description}</div>
+              <button className="text-xs text-blue-500 hover:text-blue-600 dark:text-blue-400 dark:hover:text-blue-300 font-semibold transition-colors">
+                Learn more →
               </button>
             </div>
           ))}
         </div>
       </div>
 
-      {/* Local news section - last section for better hierarchy */}
-      <div className="bg-gray-50 rounded-2xl p-3">
-        <h2 className="text-lg font-bold mb-2">Local News</h2>
-        <div className="space-y-2">
-          <div className="p-2 hover:bg-gray-100 cursor-pointer rounded transition border-l-4 border-blue-500">
-            <div className="font-bold text-sm">Municipal Budget</div>
-            <div className="text-xs text-gray-500">2 hours ago</div>
+      {/* Local news */}
+      <div className={sectionClass}>
+        <h2 className="text-base font-bold mb-3 text-foreground">Local News</h2>
+        <div className="space-y-1">
+          <div className={`${itemHover} border-l-4 border-blue-500 pl-3`}>
+            <div className="font-bold text-sm text-foreground">Municipal Budget</div>
+            <div className="text-xs text-muted-foreground">2 hours ago</div>
           </div>
-          <div className="p-2 hover:bg-gray-100 cursor-pointer rounded transition border-l-4 border-green-500">
-            <div className="font-bold text-sm">Parks Development</div>
-            <div className="text-xs text-gray-500">4 hours ago</div>
+          <div className={`${itemHover} border-l-4 border-green-500 pl-3`}>
+            <div className="font-bold text-sm text-foreground">Parks Development</div>
+            <div className="text-xs text-muted-foreground">4 hours ago</div>
           </div>
         </div>
       </div>
